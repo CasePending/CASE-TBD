@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c975894834987b4d94252a299b2feaa, type: 3}
+  m_Name: TempEnding03
+  m_EditorClassIdentifier: Assembly-CSharp::EndingData
+  title: Ending03
+  image: {fileID: 1768639737713455024, guid: 3f11c1e9633f4d7468d2fb0ab7e8a7a5, type: 3}

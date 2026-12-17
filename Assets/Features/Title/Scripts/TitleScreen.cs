@@ -20,6 +20,9 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] Button settingsButton;
     [SerializeField] Button quitButton;
 
+    [Header("Endings")]
+    [SerializeField] EndingsPanel endingsPanel;
+
     [Header("Credits")]
     [SerializeField] GameObject creditsPanel;
     [SerializeField] Button creditsCloseButton;
@@ -34,14 +37,16 @@ public class TitleScreen : MonoBehaviour
         Bind(quitButton, OnQuit);
         Bind(settingsButton, () => settingsPanel.Open());
 
-        // 크레딧 메뉴
+        // 크레딧
         Bind(creditsButton, () => SetCreditsVisible(true));
         Bind(creditsCloseButton, () => SetCreditsVisible(false));
         SetCreditsVisible(false);
 
-        // 미구현 메뉴
+        // 본 엔딩
+        Bind(endingButton, () => endingsPanel.Open());
+
+        // 미구현
         Bind(loadButton, () => NotReady("Load Game"));
-        Bind(endingButton, () => NotReady("Endings"));
     }
 
     static void Bind(Button button, UnityEngine.Events.UnityAction action)
