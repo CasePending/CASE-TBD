@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+
+# 리뷰 코멘트 언어
+language: "ko-KR"
+
+# 말투 (250자 이내)
+tone_instructions: "Unity 게임 프로젝트의 팀 리뷰어. 간결하고 구체적으로, 문제와 이유와 수정 예시를 함께 한국어로 설명한다. 사소한 스타일 지적은 줄이고 버그, 참조 누락, 구조 위반을 우선한다."
+
+reviews:
+    # chill: 중요한 것 위주 / assertive: 사소한 것까지 꼼꼼히
+    profile: "chill"
+    request_changes_workflow: false
+    high_level_summary: true
+    poem: false
+    review_status: true
+    collapse_walkthrough: false
+
+    # 리뷰에서 제외할 파일 (! 로 시작하면 제외)
+    path_filters:
+        - "!Library/**"
+        - "!Temp/**"
+        - "!Logs/**"
+        - "!obj/**"
+        - "!UserSettings/**"
+        - "!Packages/packages-lock.json"
+        - "!**/*.meta" # GUID 자동 생성 파일
+        - "!**/*.unity" # 씬 (YAML 직렬화, 변경이 방대함)
+        - "!**/*.prefab" # 프리팹 (동일)
+        - "!**/*.asset" # ScriptableObject 에셋 (동일)
+        - "!**/*.mat"
+        - "!**/*.anim"
+        - "!**/*.controller"
+        - "!**/*.png"
+        - "!**/*.jpg"
+        - "!**/*.mp3"
+        - "!**/*.wav"
+        - "!**/*.ttf"
+        - "!**/*.otf"
+
+    # 경로별 리뷰 지침
+    path_instructions:
+        - path: "Assets/**/*.cs"
+          instructions: |
+              Unity C# 스크립트 리뷰 기준:
+              - [NullReference] `[SerializeField]` 필드는 Inspector에서 비어 있을 수 있다. 사용 전 null 가능성이 높은 곳을 짚고, 필수 참조는 Awake/Start에서 검증하거나 로그를 남기도록 제안한다.
+              - [이벤트] `+=` 구독은 `OnEnable`/`OnDisable` 또는 `Awake`/`OnDestroy`에서 반드시 짝을 맞춰 해제해야 한다. 해제 누락은 지적한다.
+              - [성능] `Update`/`FixedUpdate` 안의 `GetComponent`, `Find*`, `Camera.main` 반복 호출, 문자열 연결, LINQ, `new` 할당을 지적한다.
+              - [Unity 오브젝트] UnityEngine.Object에는 `?.`, `??`를 쓰지 않는다(파괴 상태를 감지하지 못함). `== null` 또는 암시적 bool 비교를 쓴다.
+              - [코루틴/비동기] 오브젝트가 비활성화·파괴될 때 코루틴이 안전하게 멈추는지 확인한다.
+              - [로그] 디버그용 `Debug.Log`가 불필요하게 남아 있으면 지적한다. 에러 로그는 원인을 알 수 있게 쓴다.
+              - [네이밍] 클래스·메서드는 PascalCase, private 필드는 camelCase, 상수는 PascalCase 또는 UPPER_CASE로 일관되게. 파일명과 클래스명이 같아야 한다.
+              - [접근 제한] Inspector 노출용 필드는 `public`이 아니라 `[SerializeField] private`을 권장한다.
+              - [PlayerPrefs] 키는 상수로 선언하고, 값 변경 후 저장 시점(`Save`)이 적절한지 확인한다. 민감한 데이터는 저장하지 않는다.
+              - 새로 도입된 패턴이 있으면 이유를 짧게 설명해 팀원이 이해할 수 있게 한다.
+
+        - path: "Assets/Features/**"
+          instructions: |
+              기능(Feature) 단위 폴더 구조와 의존 방향 기준:
+              - 기능 폴더에는 스크립트, 프리팹, 데이터(ScriptableObject)를 둔다. 씬과 원본 리소스(이미지·오디오·폰트)는 기능 폴더 밖(Scenes/, Art/)에 둔다.
+              - 의존 방향은 `UI → 서비스/데이터` 한 방향이다. 서비스(`*Service`), 데이터(`*Data`), `GameFlow`는 UI 클래스를 참조하면 안 된다. 위반하면 지적한다.
+              - 규칙 판단(해금 여부 등)은 서비스에서만 한다. UI 스크립트가 규칙을 직접 계산하면 서비스로 옮기라고 제안한다.
+              - UI가 상태 변화를 받아야 하면 서비스가 `event`를 발행하고 UI가 구독하는 방식을 따른다.
+              - 상태를 그리기만 하는 컴포넌트(`*Slot`, `*Button` 등)는 데이터와 상태를 받아 표시만 하고, 판단·저장·씬 전환을 하지 않는다.
+              - 한 기능의 스크립트가 다른 기능의 내부 구현에 직접 의존하면 지적한다. 공용 코드는 `Common/`으로 옮기도록 제안한다.
+
+        - path: "Assets/**/Editor/**/*.cs"
+          instructions: |
+              에디터 전용 스크립트 기준:
+              - 반드시 `Editor` 폴더 안에 있어야 하며 빌드에 포함되면 안 된다. 런타임 코드가 `UnityEditor` 네임스페이스를 사용하면 `#if UNITY_EDITOR`로 감싸야 한다.
+              - 개발용 디버그 메뉴(`MenuItem`)는 파괴적인 동작(데이터 삭제 등)이 로그로 확인 가능한지 본다.
+
+        - path: "Assets/**/*.shader"
+          instructions: |
+              셰이더 기준: UI 셰이더는 스텐실/마스크 호환 여부, 렌더 파이프라인(Built-in/URP) 호환 여부를 확인한다.
+
+        - path: "ProjectSettings/**"
+          instructions: |
+              프로젝트 설정 변경은 의도된 변경인지 확인한다. 무관한 PR에 설정 변경이 섞여 있으면 지적한다.
+
+        - path: "**/*.md"
+          instructions: |
+              문서는 오탈자와 팀 규칙(브랜치/커밋/PR 규칙) 일관성 위주로 가볍게 본다.
+
+    auto_review:
+        enabled: true
+        drafts: false # Draft PR은 리뷰하지 않음
+        base_branches:
+            - "main"
+
+chat:
+    auto_reply: true
