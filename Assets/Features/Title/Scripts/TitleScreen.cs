@@ -20,16 +20,24 @@ public class TitleScreen : MonoBehaviour
     [SerializeField] Button settingsButton;
     [SerializeField] Button quitButton;
 
+    [Header("Credits")]
+    [SerializeField] GameObject creditsPanel;
+    [SerializeField] Button creditsCloseButton;
+
     void Start()
     {
         Bind(continueButton, OnContinue);
         Bind(newGameButton, OnNewGame);
         Bind(quitButton, OnQuit);
 
+        // 크레딧 메뉴
+        Bind(creditsButton, () => SetCreditsVisible(true));
+        Bind(creditsCloseButton, () => SetCreditsVisible(false));
+        SetCreditsVisible(false);
+
         // 미구현 메뉴
         Bind(loadButton, () => NotReady("Load Game"));
         Bind(endingButton, () => NotReady("Endings"));
-        Bind(creditsButton, () => NotReady("Credits"));
         Bind(settingsButton, () => NotReady("Settings"));
     }
 
@@ -58,6 +66,10 @@ public class TitleScreen : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+    void SetCreditsVisible(bool isVisible)
+    {
+        if (creditsPanel != null) creditsPanel.SetActive(isVisible);
     }
 
     static void NotReady(string menuName)
