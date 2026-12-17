@@ -1,0 +1,67 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
+/// <summary>
+/// 타이틀 화면 컨트롤러. 메뉴 버튼 클릭을 각 동작에 연결함.
+/// 프로토타입: 이어하기/새 게임/종료만 동작, 나머지는 준비 중 로그.
+/// </summary>
+public class TitleScreen : MonoBehaviour
+{
+    [Header("Menu Buttons")]
+    [SerializeField] Button continueButton;
+    [SerializeField] Button newGameButton;
+    [SerializeField] Button loadButton;
+    [SerializeField] Button endingButton;
+    [SerializeField] Button creditsButton;
+    [SerializeField] Button settingsButton;
+    [SerializeField] Button quitButton;
+
+    void Start()
+    {
+        Bind(continueButton, OnContinue);
+        Bind(newGameButton, OnNewGame);
+        Bind(quitButton, OnQuit);
+
+        // 미구현 메뉴
+        Bind(loadButton, () => NotReady("Load Game"));
+        Bind(endingButton, () => NotReady("Endings"));
+        Bind(creditsButton, () => NotReady("Credits"));
+        Bind(settingsButton, () => NotReady("Settings"));
+    }
+
+    static void Bind(Button button, UnityEngine.Events.UnityAction action)
+    {
+        if (button == null) return;
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(action);
+    }
+
+    void OnContinue()
+    {
+        GameFlow.ReturnToSelect(); // 챕터 선택 씬으로 이동
+    }
+
+    void OnNewGame()
+    {
+        ProgressService.ResetProgress();
+        GameFlow.ReturnToSelect();
+    }
+
+    void OnQuit()
+    {
+#if UNITY_EDITOR
+        EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    static void NotReady(string menuName)
+    {
+        Debug.Log($"[Title] {menuName}: 준비 중");
+    }
+}
