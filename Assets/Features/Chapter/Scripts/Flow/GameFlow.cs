@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public static class GameFlow
 {
     public const string SelectSceneName = "ChapterSelect";
+    public const string TitleSceneName = "Title";
 
     /// <summary>현재 진행 중인 챕터. 에디터에서 챕터 씬을 직접 실행해도 0으로 동작.</summary>
     public static int CurrentChapterIndex { get; private set; } = 0;
@@ -41,4 +42,10 @@ public static class GameFlow
         ProgressService.MarkCleared(CurrentChapterIndex);
         ReturnToSelect();
     }
+
+     /// <summary>타이틀 화면으로 이동.</summary>
+     public static void ReturnToTitle()
+     {
+         SceneManager.LoadScene(TitleSceneName);
+     }
 }

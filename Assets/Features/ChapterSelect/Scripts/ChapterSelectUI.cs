@@ -58,4 +58,11 @@ public class ChapterSelectUI : MonoBehaviour
 
         GameFlow.EnterChapter(index, database.chapters[index]);
     }
+
+    /// <summary>뒤로가기 버튼용. Inspector의 OnClick에 연결.</summary>
+     public void OnBackClicked()
+     {
+         GameFlow.ReturnToTitle();
+     }
+
 }
