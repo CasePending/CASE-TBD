@@ -20,8 +20,17 @@ MonoBehaviour:
     rid: 8819839789988839496
   m_ActivePlatformGuid: 
   m_AdditionalPlatformBuildSettings: []
-  m_OverrideGlobalSceneList: 0
-  m_Scenes: []
+  m_OverrideGlobalSceneList: 1
+  m_Scenes:
+  - m_enabled: 1
+    m_path: Assets/Features/Title/Title.unity
+    m_guid: 3c41db7701f3e1445963e41a839f07d0
+  - m_enabled: 1
+    m_path: Assets/Features/ChapterSelect/ChapterSelect.unity
+    m_guid: 90c6f46a78bec884eaa096116367e22f
+  - m_enabled: 1
+    m_path: Assets/Features/ChapterSelect/Dev/ChapterStub.unity
+    m_guid: a4529631423ccf4488bcf9417310e5c0
   m_HasScriptingDefines: 0
   m_ScriptingDefines: []
   m_PlayerSettingsYaml:
